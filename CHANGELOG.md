@@ -1,6 +1,15 @@
-# Changelog
+# 1.2.1
 
-All notable changes to this project are documented in this file.
+## 2026-11-30
+
+1. [](#bugfix)
+
+    * A `[references]` shortcode on its own line no longer places the list inside a `<p>` or leaves an empty paragraph behind.
+    * Placing the list now reads the content with `getRawContent()` during `onPageContentProcessed`, instead of `content()`.
+
+2. [](#improved)
+
+    * Removed the changelog introduction, which the getgrav.org parser read as a version entry.
 
 # 1.2.0
 

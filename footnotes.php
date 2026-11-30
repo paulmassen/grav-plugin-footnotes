@@ -120,13 +120,15 @@ class FootnotesPlugin extends Plugin
             return;
         }
 
-        $content = (string) $page->content();
+        // getRawContent() returns the processed HTML being built for this
+        // event; content() could trigger processing again.
+        $content = (string) $page->getRawContent();
         $hasPlaceholder = strpos($content, self::PLACEHOLDER) !== false;
         $config = $this->mergeConfig($page, true);
 
         if (!$config->get('enabled', true)) {
             if ($hasPlaceholder) {
-                $page->setRawContent(str_replace(self::PLACEHOLDER, '', $content));
+                $page->setRawContent($this->replacePlaceholder($content, ''));
             }
             return;
         }
@@ -134,7 +136,7 @@ class FootnotesPlugin extends Plugin
         if (preg_match(self::LIST_PATTERN, $content, $match) !== 1) {
             // A shortcode without references should not render visible output.
             if ($hasPlaceholder) {
-                $page->setRawContent(str_replace(self::PLACEHOLDER, '', $content));
+                $page->setRawContent($this->replacePlaceholder($content, ''));
             }
             return;
         }
@@ -142,7 +144,7 @@ class FootnotesPlugin extends Plugin
         if ($hasPlaceholder) {
             $references = $this->markAsReferences($match[0], '');
             $content = preg_replace(self::LIST_PATTERN, '', $content, 1) ?? $content;
-            $page->setRawContent(str_replace(self::PLACEHOLDER, $references, $content));
+            $page->setRawContent($this->replacePlaceholder($content, $references));
             return;
         }
 
@@ -151,6 +153,24 @@ class FootnotesPlugin extends Plugin
             $references = $this->markAsReferences($match[0], $title);
             $page->setRawContent(preg_replace(self::LIST_PATTERN, $this->escapeReplacement($references), $content, 1) ?? $content);
         }
+    }
+
+    /**
+     * Replaces the [references] placeholder.
+     *
+     * On its own line, the shortcode is wrapped in a paragraph by Markdown.
+     * Replacing that whole paragraph first keeps the list out of a <p> and
+     * leaves no empty paragraph behind. An inline shortcode is replaced as is.
+     */
+    private function replacePlaceholder(string $content, string $replacement): string
+    {
+        $content = preg_replace(
+            '~<p>\s*' . preg_quote(self::PLACEHOLDER, '~') . '\s*</p>~',
+            $this->escapeReplacement($replacement),
+            $content
+        ) ?? $content;
+
+        return str_replace(self::PLACEHOLDER, $replacement, $content);
     }
 
     /**

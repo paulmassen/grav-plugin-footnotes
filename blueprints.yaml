@@ -1,7 +1,7 @@
 name: Footnotes
 slug: footnotes
 type: plugin
-version: 1.2.0
+version: 1.2.1
 testing: false
 description: "Accessible interactive previews for Markdown footnotes, a reference list placed with [references] or at the end of the content, and optional schema.org citation JSON-LD."
 icon: asterisk
